@@ -12,19 +12,30 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class RabbitMQConfig {
 
-    @Value("${eda.broker.order.queue.name}")
-    private String orderQueue;
-
     @Value("${eda.broker.order.exchange.name}")
     private String orderExchange;
 
-    @Value("${eda.broker.order.routing-key}")
-    private String routingKey;
+    @Value("${eda.broker.order-stock.routing-key}")
+    private String orderRoutingKey;
+
+    @Value("${eda.broker.order-email.routing-key}")
+    private String emailRoutingKey;
+
+    @Value("${eda.broker.order.queue.name}")
+    private String orderQueue;
+
+    @Value("${eda.broker.email.queue.name}")
+    private String emailQueue;
 
     // queue
     @Bean
     public Queue orderQueue() {
         return new Queue(orderQueue);
+    }
+
+    @Bean
+    public Queue emailQueue() {
+        return new Queue(emailQueue);
     }
 
     //exchange
@@ -35,11 +46,19 @@ public class RabbitMQConfig {
 
     // binding
     @Bean
-    public Binding binding() {
+    public Binding orderBinding() {
         return BindingBuilder
                 .bind(orderQueue())
                 .to(exchange())
-                .with(routingKey);
+                .with(orderRoutingKey);
+    }
+
+    @Bean
+    public Binding emailBinding() {
+        return BindingBuilder
+                .bind(emailQueue())
+                .to(exchange())
+                .with(emailRoutingKey);
     }
 
     // message converter
