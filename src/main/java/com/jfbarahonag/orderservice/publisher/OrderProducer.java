@@ -15,13 +15,20 @@ public class OrderProducer {
     @Value("${eda.broker.order.exchange.name}")
     private String exchange;
 
-    @Value("${eda.broker.order.routing-key}")
-    private String routingKey;
+    @Value("${eda.broker.order-stock.routing-key}")
+    private String orderRoutingKey;
+
+    @Value("${eda.broker.order-email.routing-key}")
+    private String emailRoutingKey;
 
     private final RabbitTemplate template;
 
     public void sendMessage(OrderEvent event) {
-        template.convertAndSend(exchange, routingKey, event);
+        // send to order queue
+        template.convertAndSend(exchange, orderRoutingKey, event);
+        // send to email queue
+        template.convertAndSend(exchange, emailRoutingKey, event);
+
         log.info(String.format("[Order event sent] - %s", event));
     }
 
